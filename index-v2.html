@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Qpants - موقع اخبار اول بأول</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { background-color: #ffffff; font-family: 'Times New Roman', Times, serif; }
+        
+        /* الهيدر */
+        header {
+            background-color: #0000cc; color: #ffffff; padding: 35px 40px;
+            display: flex; justify-content: space-between; align-items: center; min-height: 160px;
+        }
+        .logo { font-size: 65px; font-weight: bold; font-style: italic; direction: ltr; }
+        .tagline { font-size: 26px; align-self: flex-end; }
+        
+        /* الحاوية */
+        .container { max-width: 900px; margin: 35px auto; padding: 0 20px; }
+
+        /* شريط البحث بحواف حادة */
+        .search-box { margin-bottom: 30px; }
+        .search-input {
+            width: 100%; padding: 14px 20px; font-size: 20px;
+            font-family: 'Times New Roman', Times, serif;
+            border: 2px solid #0000cc; border-radius: 0px;
+            outline: none; background-color: #f9faff;
+        }
+        .search-input:focus { background-color: #ffffff; box-shadow: 0 0 8px rgba(0, 0, 204, 0.2); }
+
+        /* لوحة النشر السرية بحواف حادة */
+        .secret-panel {
+            display: none; background-color: #f0f4ff;
+            border: 2px solid #0000cc; border-radius: 0px;
+            padding: 25px; margin-bottom: 35px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        .secret-panel h3 {
+            font-weight: normal; font-size: 26px; color: #0000cc; margin-bottom: 15px;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; font-size: 18px; margin-bottom: 5px; }
+        .form-group input[type="text"], .form-group textarea {
+            width: 100%; padding: 10px; font-size: 18px;
+            font-family: 'Times New Roman', Times, serif;
+            border: 1px solid #ccc; border-radius: 0px;
+        }
+        .btn-group { display: flex; gap: 10px; flex-wrap: wrap; }
+        .btn-publish {
+            background-color: #008000; color: white; border: none; padding: 10px 20px;
+            font-size: 18px; font-family: 'Times New Roman', Times, serif; border-radius: 0px; cursor: pointer;
+        }
+        .btn-copy {
+            background-color: #0000cc; color: white; border: none; padding: 10px 20px;
+            font-size: 18px; font-family: 'Times New Roman', Times, serif; border-radius: 0px; cursor: pointer;
+        }
+        .btn-download {
+            background-color: #4b0082; color: white; border: none; padding: 10px 20px;
+            font-size: 18px; font-family: 'Times New Roman', Times, serif; border-radius: 0px; cursor: pointer;
+        }
+        .btn-close {
+            background-color: #cc0000; color: white; border: none; padding: 5px 12px;
+            font-size: 16px; border-radius: 0px; cursor: pointer;
+        }
+
+        /* بطاقة الخبر بحواف حادة */
+        .news-card {
+            border: 1px solid #e0e0e0; border-right: 6px solid #0000cc;
+            border-radius: 0px; padding: 20px; margin-bottom: 25px; background-color: #fafafa;
+        }
+        .news-image { width: 100%; max-height: 450px; object-fit: cover; border-radius: 0px; margin-bottom: 15px; }
+        .news-title { font-size: 26px; font-weight: normal; color: #111; margin-bottom: 8px; }
+        .news-date { font-size: 15px; color: #666; margin-bottom: 12px; display: block; }
+        .news-text { font-size: 19px; font-weight: normal; color: #333; line-height: 1.6; white-space: pre-line; }
+        .no-results { text-align: center; font-size: 22px; color: #666; padding: 30px; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="tagline">موقع اخبار اول بأول</div>
+        <div class="logo">Qpants</div>
+    </header>
+
+    <div class="container">
+        <!-- شريط البحث -->
+        <div class="search-box">
+            <input type="text" id="search-input" class="search-input" placeholder="بحث في مقالات" oninput="handleSearch()">
+        </div>
+
+        <!-- لوحة التحكم السرية -->
+        <div class="secret-panel" id="secret-panel">
+            <h3>
+                <span>لوحة تحكم المدير - نشر خبر جديد</span>
+                <button class="btn-close" onclick="closePanel()">إغلاق</button>
+            </h3>
+            <div class="form-group">
+                <label>عنوان الخبر:</label>
+                <input type="text" id="news-title-input" placeholder="اكتب عنوان الخبر...">
+            </div>
+            <div class="form-group">
+                <label>صورة الخبر (اختياري - اختر من جهازك):</label>
+                <input type="file" id="news-image-input" accept="image/*">
+            </div>
+            <div class="form-group">
+                <label>تفاصيل الخبر:</label>
+                <textarea id="news-content-input" rows="4" placeholder="اكتب تفاصيل الخبر..."></textarea>
+            </div>
+            <div class="btn-group">
+                <button class="btn-publish" onclick="addAndPreview()">إضافة الخبر للمعاينة</button>
+                <button class="btn-copy" onclick="copyFullPageCode()">نسخ الكود كامل لـ GitHub</button>
+                <button class="btn-download" onclick="downloadUpdatedHTML()">تنزيل ملف index.html المحدث</button>
+            </div>
+        </div>
+
+        <!-- مكان عرض الأخبار -->
+        <div id="news-container"></div>
+    </div>
+
+    <script id="news-data-script">
+        var newsData = [
+            {
+                title: "انطلاق موقع Qpants رسمياً للجميع!",
+                date: "11 ديسمبر 2026",
+                image: "",
+                content: "أهلاً بكم في موقع Qpants، وجهتكم الجديدة لمتابعة آخر الأخبار والمقالات الحصرية أول بأول."
+            }
+        ];
+    </script>
+
+    <script>
+        var SECRET_HASH = "f2fd7b3f8db1e02729a0d04521344f0a8e1c11eea67d26de3753f028db17c30b";
+
+        function sha256(ascii) {
+            function rightRotate(value, amount) { return (value >>> amount) | (value << (32 - amount)); }
+            var mathPow = Math.pow, maxWord = mathPow(2, 32), lengthProperty = 'length';
+            var i, j, result = '', words = [], asciiBitLength = ascii[lengthProperty] * 8;
+            var hash = sha256.h = sha256.h || [], k = sha256.k = sha256.k || [];
+            var primeCounter = k[lengthProperty], isComposite = {};
+            for (var candidate = 2; primeCounter < 64; candidate++) {
+                if (!isComposite[candidate]) {
+                    for (i = 0; i < 313; i += candidate) isComposite[i] = candidate;
+                    hash[primeCounter] = (mathPow(candidate, .5) * maxWord) | 0;
+                    k[primeCounter++] = (mathPow(candidate, 1 / 3) * maxWord) | 0;
+                }
+            }
+            ascii += '\x80';
+            while (ascii[lengthProperty] % 64 - 56) ascii += '\x00';
+            for (i = 0; i < ascii[lengthProperty]; i++) {
+                j = ascii.charCodeAt(i);
+                if (j >> 8) return;
+                words[i >> 2] |= j << ((3 - i) % 4) * 8;
+            }
+            words[words[lengthProperty]] = ((asciiBitLength / maxWord) | 0);
+            words[words[lengthProperty]] = (asciiBitLength);
+            for (j = 0; j < words[lengthProperty];) {
+                var w = words.slice(j, j += 16), oldHash = hash;
+                hash = hash.slice(0, 8);
+                for (i = 0; i < 64; i++) {
+                    var w15 = w[i - 15], w2 = w[i - 2], a = hash[0], e = hash[4];
+                    var temp1 = hash[7] + (rightRotate(e, 6) ^ rightRotate(e, 11) ^ rightRotate(e, 25))
+                        + ((e & hash[5]) ^ ((~e) & hash[6])) + k[i]
+                        + (w[i] = (i < 16) ? w[i] : (w[i - 16] + (rightRotate(w15, 7) ^ rightRotate(w15, 18) ^ (w15 >>> 3)) + w[i - 7] + (rightRotate(w2, 17) ^ rightRotate(w2, 19) ^ (w2 >>> 10))) | 0);
+                    var temp2 = (rightRotate(a, 2) ^ rightRotate(a, 13) ^ rightRotate(a, 22)) + ((a & hash[1]) ^ (a & hash[2]) ^ (hash[1] & hash[2]));
+                    hash = [(temp1 + temp2) | 0].concat(hash);
+                    hash[4] = (hash[4] + temp1) | 0;
+                }
+                for (i = 0; i < 8; i++) hash[i] = (hash[i] + oldHash[i]) | 0;
+            }
+            for (i = 0; i < 8; i++) {
+                for (j = 3; j + 1; j--) {
+                    var b = (hash[i] >> (j * 8)) & 255;
+                    result += ((b < 16) ? 0 : '') + b.toString(16);
+                }
+            }
+            return result;
+        }
+
+        function normalizeArabic(text) {
+            return text.replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').toLowerCase();
+        }
+
+        function handleSearch() {
+            var inputEl = document.getElementById('search-input');
+            var rawQuery = inputEl.value.trim();
+
+            if (sha256(rawQuery) === SECRET_HASH) {
+                document.getElementById('secret-panel').style.display = 'block';
+                inputEl.value = "";
+                renderNews(newsData);
+                return;
+            }
+
+            if (!rawQuery) {
+                renderNews(newsData);
+                return;
+            }
+
+            var stopWords = ['عن', 'في', 'من', 'على', 'الى', 'إلى', 'اخبار', 'أخبار', 'خبر', 'مقال', 'وش', 'اخر', 'آخر'];
+            var keywords = normalizeArabic(rawQuery).split(/\s+/).filter(function(w) {
+                return w.length > 1 && stopWords.indexOf(w) === -1;
+            });
+            var searchTerms = keywords.length > 0 ? keywords : [normalizeArabic(rawQuery)];
+
+            var filtered = newsData.filter(function(news) {
+                var fullText = normalizeArabic(news.title + " " + news.content);
+                return searchTerms.some(function(term) { return fullText.indexOf(term) !== -1; });
+            });
+
+            renderNews(filtered);
+        }
+
+        function closePanel() {
+            document.getElementById('secret-panel').style.display = 'none';
+        }
+
+        function renderNews(listToRender) {
+            var container = document.getElementById('news-container');
+            container.innerHTML = '';
+
+            if (listToRender.length === 0) {
+                var emptyMsg = document.createElement('div');
+                emptyMsg.className = 'no-results';
+                emptyMsg.textContent = 'لا توجد أخبار تطابق بحثك حالياً.';
+                container.appendChild(emptyMsg);
+                return;
+            }
+
+            listToRender.forEach(function(news) {
+                var card = document.createElement('div');
+                card.className = 'news-card';
+
+                if (news.image) {
+                    var img = document.createElement('img');
+                    img.src = news.image;
+                    img.className = 'news-image';
+                    card.appendChild(img);
+                }
+
+                var titleEl = document.createElement('h2');
+                titleEl.className = 'news-title';
+                titleEl.textContent = news.title;
+                card.appendChild(titleEl);
+
+                var dateEl = document.createElement('span');
+                dateEl.className = 'news-date';
+                dateEl.textContent = news.date;
+                card.appendChild(dateEl);
+
+                var textEl = document.createElement('p');
+                textEl.className = 'news-text';
+                textEl.textContent = news.content;
+                card.appendChild(textEl);
+
+                container.appendChild(card);
+            });
+        }
+
+        function addAndPreview() {
+            var title = document.getElementById('news-title-input').value.trim();
+            var content = document.getElementById('news-content-input').value.trim();
+            var imageInput = document.getElementById('news-image-input');
+
+            if (!title || !content) {
+                alert("اكتب عنوان الخبر وتفاصيله أولاً!");
+                return;
+            }
+
+            var today = new Date().toLocaleDateString('ar-SA', {
+                year: 'numeric', month: 'long', day: 'numeric'
+            });
+
+            if (imageInput.files && imageInput.files[0]) {
+                var reader = new FileReader();
+                reader.onload = function(e) {
+                    newsData.unshift({ title: title, date: today, image: e.target.result, content: content });
+                    finishAdding();
+                };
+                reader.readAsDataURL(imageInput.files[0]);
+            } else {
+                newsData.unshift({ title: title, date: today, image: "", content: content });
+                finishAdding();
+            }
+        }
+
+        function finishAdding() {
+            renderNews(newsData);
+            document.getElementById('news-title-input').value = '';
+            document.getElementById('news-content-input').value = '';
+            document.getElementById('news-image-input').value = '';
+            alert("تمت إضافة الخبر! اضغط الحين على (نسخ الكود كامل لـ GitHub) أو (تنزيل ملف index.html المحدث) عشان ترفعه ويشوفه الكل.");
+        }
+
+        function getUpdatedHTMLString() {
+            closePanel();
+            document.getElementById('search-input').value = '';
+            document.getElementById('news-container').innerHTML = '';
+            document.getElementById('news-data-script').textContent = '\n        var newsData = ' + JSON.stringify(newsData, null, 4) + ';\n    ';
+            var finalCode = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+            renderNews(newsData);
+            return finalCode;
+        }
+
+        function copyFullPageCode() {
+            var finalCode = getUpdatedHTMLString();
+            navigator.clipboard.writeText(finalCode).then(function() {
+                alert("تم نسخ كود الصفحة بالكامل مع أخبارك وصورك!\nروح لملف index.html في GitHub، امسح القديم والصق هذا الكود.");
+            });
+        }
+
+        function downloadUpdatedHTML() {
+            var finalCode = getUpdatedHTMLString();
+            var blob = new Blob([finalCode], { type: 'text/html;charset=utf-8' });
+            var link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = 'index.html';
+            link.click();
+        }
+
+        renderNews(newsData);
+    </script>
+
+</body>
+</html>
